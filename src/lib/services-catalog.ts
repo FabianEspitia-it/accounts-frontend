@@ -136,7 +136,7 @@ export const PLATFORMS: Platform[] = [
     actions: [
       {
         slug: "hbo_session_code",
-        title: "Código de inicio de sesión",
+        title: "Código de inicio de sesión y de viaje",
         description: "El código que HBO Max envió al correo de la cuenta.",
         kind: "code",
       },
