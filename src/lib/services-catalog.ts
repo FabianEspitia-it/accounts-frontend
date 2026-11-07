@@ -126,6 +126,12 @@ export const PLATFORMS: Platform[] = [
         description: "El código que Amazon envió al correo de la cuenta.",
         kind: "code",
       },
+      {
+        slug: "prime_password_help",
+        title: "Ayuda con la contraseña",
+        description: "El código que Amazon envía para cambiar la contraseña.",
+        kind: "code",
+      },
     ],
   },
   {
@@ -163,6 +169,20 @@ export const PLATFORMS: Platform[] = [
     ],
   },
   {
+    id: "spotify",
+    name: "Spotify",
+    color: "#1ed760",
+    colorLight: "#0c7a36",
+    actions: [
+      {
+        slug: "spotify_session_code",
+        title: "Código de inicio de sesión",
+        description: "El código que Spotify envió al correo de la cuenta.",
+        kind: "code",
+      },
+    ],
+  },
+  {
     id: "crunchyroll",
     name: "Crunchyroll",
     color: "#f47521",
@@ -178,34 +198,13 @@ export const PLATFORMS: Platform[] = [
   },
 ];
 
-/**
- * Spotify sigue en el catálogo pero fuera de `PLATFORMS`: su página existe y
- * funciona, simplemente no se ofrece desde el inicio.
- */
-export const HIDDEN_PLATFORMS: Platform[] = [
-  {
-    id: "spotify",
-    name: "Spotify",
-    color: "#1ed760",
-    colorLight: "#0c7a36",
-    actions: [
-      {
-        slug: "spotify_session_code",
-        title: "Código de inicio de sesión",
-        description: "El código que Spotify envió al correo de la cuenta.",
-        kind: "code",
-      },
-    ],
-  },
-];
-
 type ResolvedAction = {
   platform: Platform;
   action: ServiceAction;
 };
 
 const BY_SLUG = new Map<string, ResolvedAction>(
-  [...PLATFORMS, ...HIDDEN_PLATFORMS].flatMap((platform) =>
+  PLATFORMS.flatMap((platform) =>
     platform.actions.map(
       (action) => [action.slug, { platform, action }] as const
     )

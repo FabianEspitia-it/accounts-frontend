@@ -183,6 +183,12 @@ export function requestPrimeSessionCode(
   return postJson<CodeResponse>("prime", "/session_code/", { email });
 }
 
+export function requestPrimePasswordHelp(
+  email: string
+): Promise<StreamingResult<CodeResponse>> {
+  return postJson<CodeResponse>("prime", "/password_help/", { email });
+}
+
 /* ---------------------------------- Spotify --------------------------------- */
 
 export function requestSpotifySessionCode(
