@@ -267,6 +267,14 @@ body {
   html[data-theme="light"] .brand-bg {
     background-color: var(--brand-light);
   }
+
+  .brand-border {
+    border-color: var(--brand);
+  }
+
+  html[data-theme="light"] .brand-border {
+    border-color: var(--brand-light);
+  }
 }
 
 /* ---------------------------------------------------------------------------
