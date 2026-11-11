@@ -83,7 +83,14 @@ async function request<T>(
     });
 
     if (!res.ok) {
-      return { ok: false, status: res.status, detail: await readDetail(res) };
+      const detail = await readDetail(res);
+      // Algunos servicios atrapan su propio HTTPException y lo relanzan como
+      // 400 con `detail: "404: Code not found"`; el status real va en el texto.
+      const wrapped = detail?.match(/^(\d{3}):\s*/);
+      if (wrapped) {
+        return { ok: false, status: Number(wrapped[1]), detail: undefined };
+      }
+      return { ok: false, status: res.status, detail };
     }
 
     const data = (await res.json()) as T;
