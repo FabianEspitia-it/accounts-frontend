@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
 
+import type { UserRole } from "@/lib/roles";
+
 /**
  * Catálogo de plataformas y trámites.
  *
@@ -15,7 +17,8 @@ export type PlatformId =
   | "hbo"
   | "universal"
   | "spotify"
-  | "crunchyroll";
+  | "crunchyroll"
+  | "microsoft";
 
 /** Qué devuelve el trámite: cambia cómo se muestra el resultado. */
 export type ServiceResultKind = "code" | "link";
@@ -46,6 +49,8 @@ export type Platform = {
    */
   colorLight: string;
   actions: ServiceAction[];
+  /** Si está, solo esos roles ven la plataforma. Sin él, la ven todos. */
+  roles?: UserRole[];
 };
 
 export const PLATFORMS: Platform[] = [
@@ -196,7 +201,31 @@ export const PLATFORMS: Platform[] = [
       },
     ],
   },
+  {
+    id: "microsoft",
+    name: "Microsoft",
+    color: "#4cc2ff",
+    colorLight: "#0067b8",
+    roles: ["advisor", "admin"],
+    actions: [
+      {
+        slug: "microsoft_one_time_code",
+        title: "Tu código de un solo uso",
+        description: "El código que Microsoft envía para entrar a la cuenta.",
+        kind: "code",
+      },
+    ],
+  },
 ];
+
+/** Las plataformas que puede usar un rol. */
+export function platformsForRole(role: UserRole | null): Platform[] {
+  return PLATFORMS.filter((platform) => canUsePlatform(platform, role));
+}
+
+export function canUsePlatform(platform: Platform, role: UserRole | null): boolean {
+  return !platform.roles || (role !== null && platform.roles.includes(role));
+}
 
 type ResolvedAction = {
   platform: Platform;

@@ -1,11 +1,18 @@
+import { cookies } from "next/headers";
+
 import SiteBackdrop from "@/components/site/SiteBackdrop";
 import SiteHeader from "@/components/site/SiteHeader";
 import PlatformPicker from "@/components/site/PlatformPicker";
+import { ACCESS_TOKEN_COOKIE } from "@/lib/auth/constants";
+import { accessTokenRole } from "@/lib/auth/is-access-token-valid";
 
 /** Soporte del equipo, para cuando un trámite no da lo que se espera. */
 const WHATSAPP_URL = "https://wa.me/573209902636";
 
-export default function Home() {
+export default async function Home() {
+  const cookieStore = await cookies();
+  const role = accessTokenRole(cookieStore.get(ACCESS_TOKEN_COOKIE)?.value);
+
   return (
     <div className="min-h-screen">
       <SiteBackdrop />
@@ -20,7 +27,7 @@ export default function Home() {
           devolvemos el código listo para copiar.
         </p>
 
-        <PlatformPicker />
+        <PlatformPicker role={role} />
       </main>
     </div>
   );

@@ -1,5 +1,7 @@
+import { ROLE_LABELS, type UserRole } from "@/lib/roles";
+
 /** Decodifica el payload JWT sin depender de `Buffer` (Edge/Node). */
-type AccessJwtPayload = { exp?: number; is_admin?: boolean };
+type AccessJwtPayload = { exp?: number; is_admin?: boolean; role?: string };
 
 function decodeJwtPayload(token: string): AccessJwtPayload | null {
   const parts = token.split(".");
@@ -36,4 +38,11 @@ export function isAdminAccessToken(token: string | undefined): boolean {
   if (!isAccessTokenValid(token)) return false;
   const payload = decodeJwtPayload(normalizeAccessToken(token!));
   return payload?.is_admin === true;
+}
+
+/** Rol del usuario según el access token, o null si no es válido. */
+export function accessTokenRole(token: string | undefined): UserRole | null {
+  if (!isAccessTokenValid(token)) return null;
+  const role = decodeJwtPayload(normalizeAccessToken(token!))?.role;
+  return role && role in ROLE_LABELS ? (role as UserRole) : null;
 }

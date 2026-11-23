@@ -21,7 +21,8 @@ type Service =
   | "prime"
   | "spotify"
   | "universal"
-  | "crunchyroll";
+  | "crunchyroll"
+  | "microsoft";
 
 /**
  * Overrides heredados del esquema anterior (`NEXT_PUBLIC_<SERVICIO>` = URL completa
@@ -35,6 +36,7 @@ const SERVICE_BASE_OVERRIDES: Record<Service, string | undefined> = {
   spotify: process.env.NEXT_PUBLIC_SPOTIFY,
   universal: process.env.NEXT_PUBLIC_UNIVERSAL,
   crunchyroll: process.env.NEXT_PUBLIC_CRUNCHYROLL,
+  microsoft: process.env.NEXT_PUBLIC_MICROSOFT,
 };
 
 function buildServiceUrl(service: Service, path: string): string {
@@ -194,6 +196,14 @@ export function requestPrimePasswordHelp(
   email: string
 ): Promise<StreamingResult<CodeResponse>> {
   return postJson<CodeResponse>("prime", "/password_help/", { email });
+}
+
+/* --------------------------------- Microsoft -------------------------------- */
+
+export function requestMicrosoftOneTimeCode(
+  email: string
+): Promise<StreamingResult<CodeResponse>> {
+  return postJson<CodeResponse>("microsoft", "/one_time_code/", { email });
 }
 
 /* ---------------------------------- Spotify --------------------------------- */

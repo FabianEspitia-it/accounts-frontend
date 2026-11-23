@@ -1,9 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 
-import { brandVars, PLATFORMS, type PlatformId } from "@/lib/services-catalog";
+import type { UserRole } from "@/lib/roles";
+import {
+  brandVars,
+  platformsForRole,
+  type Platform,
+  type PlatformId,
+} from "@/lib/services-catalog";
 
 /**
  * Plataforma elegida la última vez. Al volver de un trámite con "atrás" el
@@ -11,10 +17,10 @@ import { brandVars, PLATFORMS, type PlatformId } from "@/lib/services-catalog";
  */
 const STORAGE_KEY = "home:platform";
 
-function readStoredPlatform(): PlatformId | null {
+function readStoredPlatform(platforms: Platform[]): PlatformId | null {
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
-    return PLATFORMS.some((p) => p.id === stored) ? (stored as PlatformId) : null;
+    return platforms.some((p) => p.id === stored) ? (stored as PlatformId) : null;
   } catch {
     return null;
   }
@@ -33,14 +39,16 @@ function storePlatform(id: PlatformId) {
  * de la elegida. Con tarjetas apiladas, las últimas plataformas quedaban al
  * fondo de la página y había que bajar para saber que existían.
  */
-export default function PlatformPicker() {
+export default function PlatformPicker({ role }: { role: UserRole | null }) {
+  // Algunas plataformas son solo para ciertos roles (Microsoft, para asesores y admins).
+  const PLATFORMS = useMemo(() => platformsForRole(role), [role]);
   const [selectedId, setSelectedId] = useState<PlatformId>(PLATFORMS[0].id);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => {
-    const stored = readStoredPlatform();
+    const stored = readStoredPlatform(PLATFORMS);
     if (stored) setSelectedId(stored);
-  }, []);
+  }, [PLATFORMS]);
 
   const selectedIndex = Math.max(
     0,
@@ -77,7 +85,9 @@ export default function PlatformPicker() {
       <div
         role="tablist"
         aria-label="Plataformas"
-        className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7"
+        className={`grid grid-cols-2 gap-2.5 sm:grid-cols-4 ${
+          PLATFORMS.length > 7 ? "lg:grid-cols-8" : "lg:grid-cols-7"
+        }`}
       >
         {PLATFORMS.map((platform, index) => {
           const isSelected = index === selectedIndex;
