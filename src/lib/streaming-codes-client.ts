@@ -232,3 +232,9 @@ export function requestCrunchyrollLoginLink(
     `/login_link/${encodeURIComponent(email)}`
   );
 }
+
+export function requestCrunchyrollPasswordReset(
+  email: string
+): Promise<StreamingResult<LinkResponse>> {
+  return postJson<LinkResponse>("crunchyroll", "/password_reset/", { email });
+}

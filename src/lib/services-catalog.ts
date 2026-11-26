@@ -31,6 +31,8 @@ export type ServiceAction = {
   /** Qué hace el trámite, en una línea. */
   description: string;
   kind: ServiceResultKind;
+  /** Si está, solo esos roles ven el trámite. Sin él, lo ven todos. */
+  roles?: UserRole[];
 };
 
 export type Platform = {
@@ -199,6 +201,13 @@ export const PLATFORMS: Platform[] = [
         description: "Entra a Crunchyroll sin escribir la contraseña.",
         kind: "link",
       },
+      {
+        slug: "crunchyroll_password_reset",
+        title: "Restablecimiento de contraseña",
+        description: "Enlace para cambiar la contraseña de la cuenta.",
+        kind: "link",
+        roles: ["advisor", "admin"],
+      },
     ],
   },
   {
@@ -218,13 +227,31 @@ export const PLATFORMS: Platform[] = [
   },
 ];
 
-/** Las plataformas que puede usar un rol. */
+function roleAllowed(roles: UserRole[] | undefined, role: UserRole | null): boolean {
+  return !roles || (role !== null && roles.includes(role));
+}
+
+/**
+ * Las plataformas que puede usar un rol, cada una solo con los trámites que
+ * ese rol puede ver. Una plataforma sin trámites visibles no aparece.
+ */
 export function platformsForRole(role: UserRole | null): Platform[] {
-  return PLATFORMS.filter((platform) => canUsePlatform(platform, role));
+  return PLATFORMS.filter((platform) => canUsePlatform(platform, role))
+    .map((platform) => ({
+      ...platform,
+      actions: platform.actions.filter((action) => roleAllowed(action.roles, role)),
+    }))
+    .filter((platform) => platform.actions.length > 0);
 }
 
 export function canUsePlatform(platform: Platform, role: UserRole | null): boolean {
-  return !platform.roles || (role !== null && platform.roles.includes(role));
+  return roleAllowed(platform.roles, role);
+}
+
+/** Si el rol puede abrir el trámite: su plataforma y el trámite mismo. */
+export function canUseService(slug: string, role: UserRole | null): boolean {
+  const { platform, action } = findService(slug);
+  return canUsePlatform(platform, role) && roleAllowed(action.roles, role);
 }
 
 type ResolvedAction = {
