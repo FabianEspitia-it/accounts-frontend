@@ -80,6 +80,11 @@ const config: Config = {
         /** Rosa del hover y de los mensajes de error sobre el acento. */
         premium_pink_hover: themed("--premium-pink-hover-rgb"),
         premium_pink_soft: themed("--premium-pink-soft-rgb"),
+        /** Temporada navideña (ver `src/lib/seasonal.ts`). */
+        xmas: {
+          green: themed("--xmas-green-rgb"),
+          gold: themed("--xmas-gold-rgb"),
+        },
         /** Acento secundario (hover / estados). */
         premium_purple: "#4b2c98",
         /** Lienzo del dashboard — mismo valor que accounts-platform-frontend. */

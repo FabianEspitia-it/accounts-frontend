@@ -26,6 +26,9 @@ export default function SiteBackdrop() {
       <div className="absolute inset-0 bg-gradient-to-br from-site-bg via-site-bg/92 to-site-bg/70" />
       <div className="absolute -left-40 -top-40 h-[34rem] w-[34rem] rounded-full bg-premium_purple/25 blur-[120px]" />
       <div className="absolute -bottom-48 right-[-10rem] h-[30rem] w-[30rem] rounded-full bg-premium_pink/12 blur-[130px]" />
+      {/* Navidad: un halo verde pino y otro dorado se suman al violeta. */}
+      <div className="season-only absolute -right-32 -top-40 h-[28rem] w-[28rem] rounded-full bg-xmas-green/15 blur-[120px]" />
+      <div className="season-only absolute -bottom-40 -left-24 h-[24rem] w-[24rem] rounded-full bg-xmas-gold/10 blur-[120px]" />
     </div>
   );
 }

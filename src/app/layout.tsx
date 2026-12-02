@@ -5,6 +5,8 @@ import "react-toastify/dist/ReactToastify.css";
 import Toasts from "@/components/toasts";
 import { ThemeProvider } from "@/components/theme-provider";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
+import { SEASON_INIT_SCRIPT } from "@/lib/seasonal";
+import SeasonalDecor from "@/components/seasonal/SeasonalDecor";
 
 /*
  * Archivo es la voz del sitio: una grotesca ancha y firme, que aguanta el
@@ -71,11 +73,14 @@ export default async function RootLayout({
           cada carga.
         */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        {/* Mismo truco para la temporada (navidad): ver `src/lib/seasonal.ts`. */}
+        <script dangerouslySetInnerHTML={{ __html: SEASON_INIT_SCRIPT }} />
       </head>
       <body className="bg-site-bg font-sans text-site-text antialiased">
         <ThemeProvider>
           <Toasts />
           {children}
+          <SeasonalDecor />
         </ThemeProvider>
       </body>
     </html>

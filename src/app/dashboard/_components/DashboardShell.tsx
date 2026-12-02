@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ComponentType, type ReactNode, type SVGProps } from "react";
 
+import SantaHat from "@/components/seasonal/SantaHat";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 /*
@@ -207,15 +208,19 @@ function SidebarContent({
           onClick={onNavigate}
           className="flex items-center gap-3"
         >
-          <div className="relative size-8 shrink-0 overflow-hidden rounded-lg ring-1 ring-white/[0.08]">
-            <Image
-              src="/images/premiummm-logo.png"
-              alt=""
-              width={32}
-              height={32}
-              className="size-full object-contain"
-              priority
-            />
+          {/* El gorro va fuera del recorte redondeado para poder sobresalir. */}
+          <div className="relative size-8 shrink-0">
+            <div className="size-full overflow-hidden rounded-lg ring-1 ring-white/[0.08]">
+              <Image
+                src="/images/premiummm-logo.png"
+                alt=""
+                width={32}
+                height={32}
+                className="size-full object-contain"
+                priority
+              />
+            </div>
+            <SantaHat className="-left-2 -top-3.5 w-6 -rotate-12" />
           </div>
           <div>
             <p className="text-sm font-bold tracking-tight text-white">

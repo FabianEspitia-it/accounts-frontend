@@ -84,6 +84,11 @@
   --c-green-300: 134 239 172;
   --c-yellow-200: 254 240 138;
   --c-blue-300: 147 197 253;
+
+  /* Temporada navideña (sólo se ven con `html[data-season="christmas"]`). */
+  --xmas-green-rgb: 52 199 120;
+  --xmas-gold-rgb: 245 196 81;
+  --snow-rgb: 255 255 255;
 }
 
 html[data-theme="light"] {
@@ -176,6 +181,12 @@ html[data-theme="light"] {
   --c-green-300: 21 128 61;
   --c-yellow-200: 133 77 14;
   --c-blue-300: 29 78 216;
+
+  /* Sobre blanco el verde baja a 4,5:1 y la nieve se vuelve lavanda: blanca
+     sobre blanco no se vería. */
+  --xmas-green-rgb: 21 128 61;
+  --xmas-gold-rgb: 202 138 4;
+  --snow-rgb: 160 150 200;
 }
 
 /*
@@ -274,6 +285,71 @@ body {
 
   html[data-theme="light"] .brand-border {
     border-color: var(--brand-light);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Temporada navideña
+ *
+ * `data-season` lo pone el script del <head> (ver `src/lib/seasonal.ts`). Lo
+ * estático (gorro, saludo, halos) se pinta siempre en el servidor y aquí sólo
+ * se muestra u oculta: así no aparece tarde ni desajusta la hidratación.
+ * ------------------------------------------------------------------------- */
+
+/*
+ * En la capa `components` y con el prefijo dentro de `:where()`: así una
+ * utilidad puntual (`max-sm:hidden` en el saludo) le sigue ganando.
+ */
+@layer components {
+  .season-only {
+    display: none;
+  }
+
+  :where(html[data-season="christmas"]) .season-only {
+    display: revert;
+  }
+
+  /* SVG: `revert` lo dejaría inline y descolocaría el gorro. */
+  :where(html[data-season="christmas"]) svg.season-only {
+    display: block;
+  }
+}
+
+/*
+ * Guirnalda de luces sobre el borde superior. Cada bombilla es un degradado
+ * radial repetido; cuatro capas desfasadas dan rojo, verde, dorado y azul, y
+ * cada una parpadea a su propio ritmo.
+ */
+.xmas-lights {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 40;
+  height: 18px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 75%, #ff3b5c 0 3.5px, rgba(255, 59, 92, 0.35) 4px, transparent 8px) 0 0 / 96px 18px repeat-x,
+    radial-gradient(circle at 50% 75%, #34c778 0 3.5px, rgba(52, 199, 120, 0.35) 4px, transparent 8px) 24px 0 / 96px 18px repeat-x,
+    radial-gradient(circle at 50% 75%, #f5c451 0 3.5px, rgba(245, 196, 81, 0.35) 4px, transparent 8px) 48px 0 / 96px 18px repeat-x,
+    radial-gradient(circle at 50% 75%, #5aa9ff 0 3.5px, rgba(90, 169, 255, 0.35) 4px, transparent 8px) 72px 0 / 96px 18px repeat-x;
+  animation: xmas-twinkle 2.4s ease-in-out infinite;
+}
+
+/* El cable del que cuelgan. */
+.xmas-lights::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 10px;
+  background: radial-gradient(ellipse 13px 8px at 12px 0, transparent 7px, rgb(var(--site-line-rgb)) 7.5px, transparent 8.5px) 0 0 / 24px 10px repeat-x;
+}
+
+@keyframes xmas-twinkle {
+  0%,
+  100% {
+    filter: brightness(1) saturate(1);
+  }
+  50% {
+    filter: brightness(1.35) saturate(1.2);
   }
 }
 
