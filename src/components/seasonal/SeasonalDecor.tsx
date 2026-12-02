@@ -22,13 +22,60 @@ export default function SeasonalDecor() {
 
   return (
     <>
-      <div aria-hidden className="xmas-lights" />
+      <Lights />
       <Snowfall />
     </>
   );
 }
 
 const noopSubscribe = () => () => {};
+
+const BULB_COUNT = 24;
+const SEGMENT = 10;
+const BULB_COLORS = ["#FF2E4D", "#34C778", "#FFD23F", "#3FA9FF"];
+const CABLE_PATH =
+  "M0 4 " +
+  Array.from(
+    { length: BULB_COUNT },
+    (_, i) => `Q${i * SEGMENT + SEGMENT / 2} 14 ${(i + 1) * SEGMENT} 4`
+  ).join(" ");
+
+/** Guirnalda: cada tramo del cable se curva y la bombilla cuelga en su punto más bajo. */
+function Lights() {
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none fixed inset-x-0 top-0 z-40 h-8"
+    >
+      <svg
+        className="absolute inset-x-0 top-0 h-6 w-full"
+        preserveAspectRatio="none"
+        viewBox={`0 0 ${BULB_COUNT * SEGMENT} 24`}
+      >
+        <path
+          d={CABLE_PATH}
+          fill="none"
+          stroke="rgb(var(--xmas-cable-rgb))"
+          strokeWidth="1.2"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+      {Array.from({ length: BULB_COUNT }, (_, i) => (
+        <span
+          key={i}
+          className="xmas-bulb"
+          style={
+            {
+              left: `${((i + 0.5) / BULB_COUNT) * 100}%`,
+              "--xmas-bulb": BULB_COLORS[i % BULB_COLORS.length],
+              animationDelay: `${(i % 4) * 0.4}s`,
+            } as React.CSSProperties
+          }
+        />
+      ))}
+    </div>
+  );
+}
 
 type Flake = {
   x: number;

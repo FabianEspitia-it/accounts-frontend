@@ -7,7 +7,6 @@ import { toast } from "react-toastify";
 
 import { parsePhoneNumber } from "react-phone-number-input";
 import SiteBackdrop from "@/components/site/SiteBackdrop";
-import SantaHat from "@/components/seasonal/SantaHat";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { PANEL } from "@/components/site/tokens";
 
@@ -110,7 +109,6 @@ export default function LoginPage() {
                   priority
                   className="h-7 w-7 object-contain"
                 />
-                <SantaHat className="-left-1.5 -top-3 w-6 -rotate-12" />
               </span>
               <span className="text-[0.9rem] font-bold tracking-tight text-premium_pink">
                 Accounts Premiummm

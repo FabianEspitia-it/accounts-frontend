@@ -292,7 +292,7 @@ body {
  * Temporada navideña
  *
  * `data-season` lo pone el script del <head> (ver `src/lib/seasonal.ts`). Lo
- * estático (gorro, saludo, halos) se pinta siempre en el servidor y aquí sólo
+ * estático (saludo, halos) se pinta siempre en el servidor y aquí sólo
  * se muestra u oculta: así no aparece tarde ni desajusta la hidratación.
  * ------------------------------------------------------------------------- */
 
@@ -308,48 +308,57 @@ body {
   :where(html[data-season="christmas"]) .season-only {
     display: revert;
   }
-
-  /* SVG: `revert` lo dejaría inline y descolocaría el gorro. */
-  :where(html[data-season="christmas"]) svg.season-only {
-    display: block;
-  }
 }
 
 /*
- * Guirnalda de luces sobre el borde superior. Cada bombilla es un degradado
- * radial repetido; cuatro capas desfasadas dan rojo, verde, dorado y azul, y
- * cada una parpadea a su propio ritmo.
+ * Guirnalda de luces (ver `SeasonalDecor.tsx`): bombillas que cuelgan del
+ * cable, con casquillo oscuro, halo de su color y parpadeo desfasado.
  */
-.xmas-lights {
-  position: fixed;
-  inset: 0 0 auto 0;
-  z-index: 40;
-  height: 18px;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 50% 75%, #ff3b5c 0 3.5px, rgba(255, 59, 92, 0.35) 4px, transparent 8px) 0 0 / 96px 18px repeat-x,
-    radial-gradient(circle at 50% 75%, #34c778 0 3.5px, rgba(52, 199, 120, 0.35) 4px, transparent 8px) 24px 0 / 96px 18px repeat-x,
-    radial-gradient(circle at 50% 75%, #f5c451 0 3.5px, rgba(245, 196, 81, 0.35) 4px, transparent 8px) 48px 0 / 96px 18px repeat-x,
-    radial-gradient(circle at 50% 75%, #5aa9ff 0 3.5px, rgba(90, 169, 255, 0.35) 4px, transparent 8px) 72px 0 / 96px 18px repeat-x;
-  animation: xmas-twinkle 2.4s ease-in-out infinite;
+:root {
+  --xmas-cable-rgb: 42 74 42;
 }
 
-/* El cable del que cuelgan. */
-.xmas-lights::before {
+html[data-theme="light"] {
+  --xmas-cable-rgb: 90 110 90;
+}
+
+.xmas-bulb {
+  position: absolute;
+  top: 8px;
+  width: 8px;
+  height: 12px;
+  margin-left: -4px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: var(--xmas-bulb);
+  box-shadow: 0 0 10px 2px var(--xmas-bulb);
+  animation: xmas-twinkle 1.6s ease-in-out infinite alternate;
+}
+
+/* Casquillo */
+.xmas-bulb::before {
   content: "";
   position: absolute;
-  inset: 0 0 auto 0;
-  height: 10px;
-  background: radial-gradient(ellipse 13px 8px at 12px 0, transparent 7px, rgb(var(--site-line-rgb)) 7.5px, transparent 8.5px) 0 0 / 24px 10px repeat-x;
+  top: -3px;
+  left: 1.5px;
+  width: 5px;
+  height: 4px;
+  border-radius: 1px;
+  background: #3b3b3b;
 }
 
 @keyframes xmas-twinkle {
-  0%,
-  100% {
-    filter: brightness(1) saturate(1);
+  from {
+    opacity: 1;
   }
-  50% {
-    filter: brightness(1.35) saturate(1.2);
+  to {
+    opacity: 0.35;
+    box-shadow: 0 0 2px 0 var(--xmas-bulb);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bulb {
+    animation: none;
   }
 }
 
