@@ -22,7 +22,9 @@ type Service =
   | "spotify"
   | "universal"
   | "crunchyroll"
-  | "microsoft";
+  | "microsoft"
+  | "paramount"
+  | "vix";
 
 /**
  * Overrides heredados del esquema anterior (`NEXT_PUBLIC_<SERVICIO>` = URL completa
@@ -37,6 +39,8 @@ const SERVICE_BASE_OVERRIDES: Record<Service, string | undefined> = {
   universal: process.env.NEXT_PUBLIC_UNIVERSAL,
   crunchyroll: process.env.NEXT_PUBLIC_CRUNCHYROLL,
   microsoft: process.env.NEXT_PUBLIC_MICROSOFT,
+  paramount: process.env.NEXT_PUBLIC_PARAMOUNT,
+  vix: process.env.NEXT_PUBLIC_VIX,
 };
 
 function buildServiceUrl(service: Service, path: string): string {
@@ -237,4 +241,20 @@ export function requestCrunchyrollPasswordReset(
   email: string
 ): Promise<StreamingResult<LinkResponse>> {
   return postJson<LinkResponse>("crunchyroll", "/password_reset/", { email });
+}
+
+/* --------------------------------- Paramount+ ------------------------------- */
+
+export function requestParamountPasswordReset(
+  email: string
+): Promise<StreamingResult<LinkResponse>> {
+  return postJson<LinkResponse>("paramount", "/password_reset/", { email });
+}
+
+/* ------------------------------------ ViX ----------------------------------- */
+
+export function requestVixPasswordReset(
+  email: string
+): Promise<StreamingResult<LinkResponse>> {
+  return postJson<LinkResponse>("vix", "/password_reset/", { email });
 }

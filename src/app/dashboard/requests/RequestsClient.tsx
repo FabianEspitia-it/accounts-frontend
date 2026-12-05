@@ -141,6 +141,12 @@ function serviceBadgeClasses(service: string): string {
   if (normalized.includes("microsoft")) {
     return "bg-cyan-500/[0.08] text-cyan-300/80 ring-cyan-500/15";
   }
+  if (normalized.includes("paramount")) {
+    return "bg-blue-500/[0.08] text-blue-300/80 ring-blue-500/15";
+  }
+  if (normalized.includes("vix")) {
+    return "bg-orange-500/[0.08] text-orange-300/80 ring-orange-500/15";
+  }
   return "bg-fuchsia-500/[0.08] text-fuchsia-300/80 ring-fuchsia-500/15";
 }
 

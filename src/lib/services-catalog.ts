@@ -18,7 +18,9 @@ export type PlatformId =
   | "universal"
   | "spotify"
   | "crunchyroll"
-  | "microsoft";
+  | "microsoft"
+  | "paramount"
+  | "vix";
 
 /** Qué devuelve el trámite: cambia cómo se muestra el resultado. */
 export type ServiceResultKind = "code" | "link";
@@ -222,6 +224,36 @@ export const PLATFORMS: Platform[] = [
         title: "Tu código de un solo uso",
         description: "El código que Microsoft envía para entrar a la cuenta.",
         kind: "code",
+      },
+    ],
+  },
+  {
+    id: "paramount",
+    name: "Paramount+",
+    color: "#5b8cff",
+    colorLight: "#0050d4",
+    roles: ["advisor", "admin"],
+    actions: [
+      {
+        slug: "paramount_password_reset",
+        title: "Restablecimiento de contraseña",
+        description: "Enlace para cambiar la contraseña de la cuenta.",
+        kind: "link",
+      },
+    ],
+  },
+  {
+    id: "vix",
+    name: "ViX",
+    color: "#ff6a1f",
+    colorLight: "#b83f00",
+    roles: ["advisor", "admin"],
+    actions: [
+      {
+        slug: "vix_password_reset",
+        title: "Cambio de contraseña",
+        description: "Enlace para cambiar la contraseña de la cuenta.",
+        kind: "link",
       },
     ],
   },

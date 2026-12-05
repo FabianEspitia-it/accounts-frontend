@@ -86,7 +86,11 @@ export default function PlatformPicker({ role }: { role: UserRole | null }) {
         role="tablist"
         aria-label="Plataformas"
         className={`grid grid-cols-2 gap-2.5 sm:grid-cols-4 ${
-          PLATFORMS.length > 7 ? "lg:grid-cols-8" : "lg:grid-cols-7"
+          PLATFORMS.length > 8
+            ? "lg:grid-cols-5"
+            : PLATFORMS.length > 7
+              ? "lg:grid-cols-8"
+              : "lg:grid-cols-7"
         }`}
       >
         {PLATFORMS.map((platform, index) => {
