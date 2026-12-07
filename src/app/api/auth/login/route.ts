@@ -55,11 +55,29 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  // El backend ve la IP de Vercel, no la del usuario. Se le reenvía la real
+  // (Vercel escribe `x-forwarded-for` y no deja que el cliente la falsee) con
+  // el secreto compartido, sin el cual el backend no la cree. La usa para la
+  // sesión única de revendedores y el bloqueo por IP.
+  const loginHeaders: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+  const bffSecret = process.env.BFF_SHARED_SECRET?.trim();
+  const clientIp =
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    req.headers.get("x-real-ip")?.trim();
+  if (bffSecret) {
+    loginHeaders["X-BFF-Secret"] = bffSecret;
+    if (clientIp) loginHeaders["X-Client-IP"] = clientIp;
+    const ua = req.headers.get("user-agent");
+    if (ua) loginHeaders["X-Client-User-Agent"] = ua.slice(0, 512);
+  }
+
   let upstream: Response;
   try {
     upstream = await fetchBackendApi("/users/login", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: loginHeaders,
       body: JSON.stringify({ identifier, password }),
     });
   } catch (e) {

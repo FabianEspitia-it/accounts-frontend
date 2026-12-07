@@ -65,6 +65,9 @@ type User = {
   accounts?: Account[];
   /** Solo los asesores lo usan. Vacío o ausente = entra a cualquier hora. */
   schedule?: ScheduleSlot[];
+  /** Bloqueado (robo de cuenta o IP vetada). null = activo. */
+  blocked_at?: string | null;
+  blocked_reason?: string | null;
 };
 
 /** Cómo se nombra al usuario en pantalla: su correo o, si no tiene, su número. */
@@ -178,6 +181,12 @@ export default function UsersClient() {
   const [renewing, setRenewing] = useState(false);
 
   const [confirmDelete, setConfirmDelete] = useState<User | null>(null);
+
+  const [blockTarget, setBlockTarget] = useState<User | null>(null);
+  const [blockReason, setBlockReason] = useState("Robo de cuenta");
+  const [blockBanIps, setBlockBanIps] = useState(true);
+  const [unblockReleaseIps, setUnblockReleaseIps] = useState(true);
+  const [savingBlock, setSavingBlock] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const [passwordTarget, setPasswordTarget] = useState<User | null>(null);
@@ -539,6 +548,68 @@ export default function UsersClient() {
       toast.error("Error de conexión");
     } finally {
       setDeletingId(null);
+    }
+  }
+
+  function openBlock(user: User) {
+    setBlockReason("Robo de cuenta");
+    setBlockBanIps(true);
+    setUnblockReleaseIps(true);
+    setBlockTarget(user);
+  }
+
+  async function handleToggleBlock(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!blockTarget) return;
+    const unblocking = Boolean(blockTarget.blocked_at);
+    const reason = blockReason.trim();
+    if (!unblocking && !reason) {
+      toast.error("Escribe el motivo del bloqueo");
+      return;
+    }
+
+    setSavingBlock(true);
+    try {
+      const res = await fetch(
+        `/api/upstream/users/${encodeURIComponent(blockTarget.id)}/${
+          unblocking ? "unblock" : "block"
+        }`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(
+            unblocking
+              ? { release_ips: unblockReleaseIps }
+              : { reason, ban_ips: blockBanIps }
+          ),
+        }
+      );
+      if (!res.ok) {
+        toast.error(await readError(res));
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      if (unblocking) {
+        const released = Number(data?.released_ips ?? 0);
+        toast.success(
+          released > 0
+            ? `Usuario desbloqueado y ${released} IP(s) liberada(s)`
+            : "Usuario desbloqueado"
+        );
+      } else {
+        const banned = Number(data?.banned_ips ?? 0);
+        toast.success(
+          banned > 0
+            ? `Usuario bloqueado y ${banned} IP(s) vetada(s)`
+            : "Usuario bloqueado"
+        );
+      }
+      setBlockTarget(null);
+      reload();
+    } catch {
+      toast.error("Error de conexión");
+    } finally {
+      setSavingBlock(false);
     }
   }
 
@@ -940,7 +1011,13 @@ export default function UsersClient() {
                             {user.email && (
                               <PhoneBadge phone={user.phone_number} />
                             )}
+                            <BlockedBadge user={user} />
                           </div>
+                          {user.blocked_at && user.blocked_reason && (
+                            <p className="mt-1 text-[0.75rem] text-red-300/60">
+                              {user.blocked_reason}
+                            </p>
+                          )}
                           {user.role === "advisor" && (
                             <p className="mt-1 text-[0.75rem] text-white/25">
                               Consulta códigos de cualquier correo.
@@ -1119,6 +1196,36 @@ export default function UsersClient() {
                             />
                           </svg>
                           Cambiar contraseña
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openBlock(user)}
+                          className={
+                            user.blocked_at
+                              ? "inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/[0.08] px-2.5 py-1.5 text-[0.7rem] font-medium text-emerald-300/80 ring-1 ring-emerald-500/20 transition hover:bg-emerald-500/[0.14] hover:text-emerald-300"
+                              : "inline-flex items-center gap-1.5 rounded-lg bg-white/[0.04] px-2.5 py-1.5 text-[0.7rem] font-medium text-white/50 ring-1 ring-white/[0.07] transition hover:bg-red-500/[0.1] hover:text-red-400 hover:ring-red-500/25"
+                          }
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            strokeWidth={1.5}
+                            stroke="currentColor"
+                            aria-hidden
+                            className="size-3.5"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d={
+                                user.blocked_at
+                                  ? "M13.5 10.5V6.75a4.5 4.5 0 1 1 9 0v3.75M3.75 21.75h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H3.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"
+                                  : "M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"
+                              }
+                            />
+                          </svg>
+                          {user.blocked_at ? "Desbloquear" : "Bloquear"}
                         </button>
                         <button
                           type="button"
@@ -1417,6 +1524,101 @@ export default function UsersClient() {
                 className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-500/[0.1] px-4 py-2 text-[0.75rem] font-medium tracking-wide text-emerald-300 ring-1 ring-emerald-500/30 transition hover:bg-emerald-500/20 hover:ring-emerald-500/50 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {renewing ? "Renovando…" : "Renovar 30 días"}
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      {/* Modal: Bloquear / desbloquear usuario */}
+      {blockTarget && (
+        <Modal
+          onClose={() => (!savingBlock ? setBlockTarget(null) : undefined)}
+          title={blockTarget.blocked_at ? "Desbloquear usuario" : "Bloquear usuario"}
+        >
+          <form onSubmit={handleToggleBlock} className="space-y-4">
+            <p className="text-sm text-white/50">
+              Usuario:{" "}
+              <span className="font-medium text-white/80">
+                {displayName(blockTarget)}
+              </span>
+            </p>
+
+            {blockTarget.blocked_at ? (
+              <>
+                {blockTarget.blocked_reason && (
+                  <p className="rounded-xl bg-red-500/[0.06] px-3.5 py-2.5 text-[0.8rem] text-red-200/70 ring-1 ring-red-500/15">
+                    {blockTarget.blocked_reason}
+                  </p>
+                )}
+                <label className="flex items-start gap-2.5 text-[0.8rem] text-white/60">
+                  <input
+                    type="checkbox"
+                    checked={unblockReleaseIps}
+                    onChange={(e) => setUnblockReleaseIps(e.target.checked)}
+                    className="mt-0.5"
+                  />
+                  <span>
+                    Liberar también las IPs que vetó este bloqueo. Si no, quien
+                    entre desde ellas con otro usuario seguirá quedando
+                    bloqueado.
+                  </span>
+                </label>
+              </>
+            ) : (
+              <>
+                <p className="text-[0.8rem] text-white/40">
+                  Se cierran todas sus sesiones y no podrá volver a entrar
+                  hasta que lo desbloquees.
+                </p>
+                <label className="block">
+                  <span className={LABEL_CLASS}>Motivo</span>
+                  <input
+                    type="text"
+                    required
+                    autoFocus
+                    maxLength={500}
+                    value={blockReason}
+                    onChange={(e) => setBlockReason(e.target.value)}
+                    className={INPUT_CLASS}
+                  />
+                </label>
+                <label className="flex items-start gap-2.5 text-[0.8rem] text-white/60">
+                  <input
+                    type="checkbox"
+                    checked={blockBanIps}
+                    onChange={(e) => setBlockBanIps(e.target.checked)}
+                    className="mt-0.5"
+                  />
+                  <span>
+                    Vetar las IPs desde las que ha entrado. Cualquier
+                    revendedor que inicie sesión desde una de ellas (por
+                    ejemplo, la misma persona con otro número) queda bloqueado
+                    al instante.
+                  </span>
+                </label>
+              </>
+            )}
+
+            <div className="flex items-center justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setBlockTarget(null)}
+                disabled={savingBlock}
+                className={BTN_GHOST}
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                disabled={savingBlock}
+                className={blockTarget.blocked_at ? BTN_ACCENT : BTN_DANGER}
+              >
+                {savingBlock
+                  ? "Guardando…"
+                  : blockTarget.blocked_at
+                    ? "Sí, desbloquear"
+                    : "Sí, bloquear"}
               </button>
             </div>
           </form>
@@ -1752,6 +1954,18 @@ function ScheduleTag({ slots }: { slots?: ScheduleSlot[] }) {
         {active ? "En turno" : "Fuera de turno"}
       </span>
     </p>
+  );
+}
+
+function BlockedBadge({ user }: { user: User }) {
+  if (!user.blocked_at) return null;
+  return (
+    <span
+      className="inline-flex items-center gap-1 rounded-lg bg-red-500/[0.1] px-2 py-0.5 text-[0.7rem] font-medium text-red-300/90 ring-1 ring-inset ring-red-500/20"
+      title={user.blocked_reason ?? undefined}
+    >
+      Bloqueado
+    </span>
   );
 }
 

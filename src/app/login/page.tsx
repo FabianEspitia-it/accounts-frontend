@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { FormEvent, ReactNode, useState } from "react";
+import { FormEvent, ReactNode, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 
@@ -36,6 +36,17 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // `ResellerSessionGuard` manda aquí cuando la sesión se cerró desde otro
+  // lado (otro equipo inició sesión, o el usuario fue bloqueado).
+  useEffect(() => {
+    const motivo = new URLSearchParams(window.location.search).get("motivo");
+    if (motivo === "sesion") {
+      setErrorMsg(
+        "Tu sesión se cerró porque se abrió en otro lugar o fue desactivada. Vuelve a iniciar sesión."
+      );
+    }
+  }, []);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();

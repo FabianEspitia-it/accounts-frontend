@@ -1,5 +1,6 @@
 import { getClientAccessToken } from "@/lib/auth/get-client-access-token";
 import { getBackendBaseUrl } from "@/lib/env";
+import { getSessionTabId } from "@/lib/session-tab";
 
 export type StreamingResult<T> =
   | { ok: true; data: T }
@@ -67,6 +68,10 @@ async function authHeaders(): Promise<Headers | null> {
   const headers = new Headers();
   headers.set("Content-Type", "application/json");
   headers.set("Authorization", `Bearer ${access}`);
+  // Revendedores: el backend rechaza (409) las peticiones de una pestaña que
+  // no es la dueña de la sesión.
+  const tabId = getSessionTabId();
+  if (tabId) headers.set("X-Tab-Id", tabId);
   return headers;
 }
 

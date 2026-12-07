@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { Archivo, Geist, Geist_Mono, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import "react-toastify/dist/ReactToastify.css";
@@ -7,6 +8,9 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { SEASON_INIT_SCRIPT } from "@/lib/seasonal";
 import SeasonalDecor from "@/components/seasonal/SeasonalDecor";
+import ResellerSessionGuard from "@/components/ResellerSessionGuard";
+import { ACCESS_TOKEN_COOKIE } from "@/lib/auth/constants";
+import { accessTokenRole } from "@/lib/auth/is-access-token-valid";
 
 /*
  * Archivo es la voz del sitio: una grotesca ancha y firme, que aguanta el
@@ -57,6 +61,11 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Sesión única: solo los revendedores. El proxy ya renovó el access token
+  // si hacía falta, así que la cookie trae el rol vigente.
+  const cookieStore = await cookies();
+  const role = accessTokenRole(cookieStore.get(ACCESS_TOKEN_COOKIE)?.value);
+
   return (
     // `suppressHydrationWarning`: el script de abajo escribe `data-theme` y
     // `style.color-scheme` en <html> antes de que React hidrate, así que el
@@ -80,6 +89,7 @@ export default async function RootLayout({
         <ThemeProvider>
           <Toasts />
           {children}
+          {role === "reseller" && <ResellerSessionGuard />}
           <SeasonalDecor />
         </ThemeProvider>
       </body>
