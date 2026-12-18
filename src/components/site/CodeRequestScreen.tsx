@@ -65,7 +65,9 @@ export default function CodeRequestScreen({
       case 0:
         return "No hay conexión con el servidor. Revisa tu internet e inténtalo otra vez.";
       case 400:
-        return "Ese correo no tiene un formato válido. Revísalo e inténtalo otra vez.";
+        // El backend no valida formato: un 400 es una falla al leer los
+        // buzones (IMAP, token de Microsoft...), no un correo mal escrito.
+        return `No pudimos revisar el correo en este momento. Inténtalo de nuevo en unos segundos.`;
       case 403:
         // El backend distingue entre "esta cuenta no es tuya" y "estás fuera
         // de tu horario"; desde acá no se puede, así que manda su mensaje.
