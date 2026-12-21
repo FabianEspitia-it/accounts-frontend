@@ -240,6 +240,12 @@ export const PLATFORMS: Platform[] = [
         description: "Enlace para cambiar la contraseña de la cuenta.",
         kind: "link",
       },
+      {
+        slug: "paramount_sign_out",
+        title: "Cerrar sesión",
+        description: "Enlace para cerrar la sesión en los dispositivos (caduca en 10 minutos).",
+        kind: "link",
+      },
     ],
   },
   {

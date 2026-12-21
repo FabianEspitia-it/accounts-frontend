@@ -256,6 +256,12 @@ export function requestParamountPasswordReset(
   return postJson<LinkResponse>("paramount", "/password_reset/", { email });
 }
 
+export function requestParamountSignOut(
+  email: string
+): Promise<StreamingResult<LinkResponse>> {
+  return postJson<LinkResponse>("paramount", "/sign_out/", { email });
+}
+
 /* ------------------------------------ ViX ----------------------------------- */
 
 export function requestVixPasswordReset(
