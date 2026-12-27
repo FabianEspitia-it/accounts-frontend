@@ -223,6 +223,12 @@ export function requestSpotifySessionCode(
   return postJson<CodeResponse>("spotify", "/session_code/", { email });
 }
 
+export function requestSpotifyPasswordReset(
+  email: string
+): Promise<StreamingResult<LinkResponse>> {
+  return postJson<LinkResponse>("spotify", "/password_reset/", { email });
+}
+
 /* --------------------------------- Universal -------------------------------- */
 
 export function requestUniversalActivationCode(

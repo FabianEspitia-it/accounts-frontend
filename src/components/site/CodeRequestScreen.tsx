@@ -187,6 +187,8 @@ export default function CodeRequestScreen({
           {action.description}
         </p>
 
+        {action.warning && <WarningNote text={action.warning} />}
+
         <form onSubmit={onSubmit} className={`mt-8 p-5 sm:p-6 ${PANEL}`}>
           <label className="block">
             <span className={LABEL}>Correo de la cuenta</span>
@@ -219,6 +221,10 @@ export default function CodeRequestScreen({
               <CodeResult code={outcome.value} email={outcome.email} />
             ))}
 
+          {outcome.state === "done" && action.warning && (
+            <WarningNote text={action.warning} />
+          )}
+
           {outcome.state === "failed" && (
             <p className="mt-5 animate-result-in rounded-2xl border border-red-500/25 bg-red-500/[0.07] px-5 py-4 text-[0.92rem] leading-relaxed text-red-200">
               {outcome.message}
@@ -227,6 +233,20 @@ export default function CodeRequestScreen({
         </div>
       </main>
     </div>
+  );
+}
+
+function WarningNote({ text }: { text: string }) {
+  return (
+    <p
+      role="note"
+      className="mt-5 flex items-start gap-2.5 rounded-2xl border border-amber-400/35 bg-amber-400/[0.08] px-5 py-4 text-[0.92rem] font-medium leading-relaxed text-amber-200 light:border-amber-500/40 light:bg-amber-50 light:text-amber-900"
+    >
+      <span aria-hidden className="mt-px shrink-0">
+        ⚠
+      </span>
+      <span>{text}</span>
+    </p>
   );
 }
 

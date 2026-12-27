@@ -35,6 +35,11 @@ export type ServiceAction = {
   kind: ServiceResultKind;
   /** Si está, solo esos roles ven el trámite. Sin él, lo ven todos. */
   roles?: UserRole[];
+  /**
+   * Advertencia que se muestra destacada antes de pedir y junto al resultado
+   * (p. ej. cuánto dura el enlace). El manual la exige donde vence rápido.
+   */
+  warning?: string;
 };
 
 export type Platform = {
@@ -140,6 +145,8 @@ export const PLATFORMS: Platform[] = [
         title: "Ayuda con la contraseña",
         description: "El código que Amazon envía para cambiar la contraseña.",
         kind: "code",
+        // El manual la deja solo para asesores: no aplica para revendedores.
+        roles: ["advisor", "admin"],
       },
     ],
   },
@@ -188,6 +195,15 @@ export const PLATFORMS: Platform[] = [
         title: "Código de inicio de sesión",
         description: "El código que Spotify envió al correo de la cuenta.",
         kind: "code",
+      },
+      {
+        slug: "spotify_password_reset",
+        title: "Restablecimiento de contraseña",
+        description: "Enlace para cambiar la contraseña de la cuenta.",
+        kind: "link",
+        roles: ["advisor", "admin"],
+        warning:
+          "Este enlace solo es válido durante 15 minutos. Úsalo o entrégalo de inmediato.",
       },
     ],
   },
