@@ -39,6 +39,8 @@ type RequestLog = {
   /** Código o enlace entregado. Null en las solicitudes viejas. */
   code: string | null;
   origin: RequestOrigin | null;
+  /** Hora de llegada del correo con el código. Null en las solicitudes viejas. */
+  email_received_at: string | null;
   created_at: string;
 };
 
@@ -443,7 +445,7 @@ export default function RequestsClient() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1180px] text-left text-sm">
+          <table className="w-full min-w-[1300px] text-left text-sm">
             <thead className="border-b border-white/[0.06]">
               <tr className="bg-white/[0.03] light:bg-[var(--ui-thead)]">
                 <th className={TH}>Solicitado por</th>
@@ -454,6 +456,7 @@ export default function RequestsClient() {
                 <th className={TH}>Acción</th>
                 <th className={TH}>Código</th>
                 <th className={TH}>Fecha</th>
+                <th className={TH}>Llegada correo</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/[0.04]">
@@ -461,7 +464,7 @@ export default function RequestsClient() {
 
               {!loading && errorMsg && (
                 <tr>
-                  <td colSpan={8} className="px-4 py-12 text-center">
+                  <td colSpan={9} className="px-4 py-12 text-center">
                     <p className="text-sm text-red-300/80">{errorMsg}</p>
                     <button
                       type="button"
@@ -477,7 +480,7 @@ export default function RequestsClient() {
               {!loading && !errorMsg && items.length === 0 && (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={9}
                     className="px-4 py-12 text-center text-sm text-white/20"
                   >
                     {hasFilters
@@ -537,6 +540,11 @@ export default function RequestsClient() {
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 font-mono text-[0.75rem] text-white/35">
                       {formatDateTime(log.created_at)}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 font-mono text-[0.75rem] text-white/35">
+                      {log.email_received_at
+                        ? formatDateTime(log.email_received_at)
+                        : "—"}
                     </td>
                   </tr>
                 ))}
@@ -784,6 +792,9 @@ function SkeletonRows() {
           </td>
           <td className="px-4 py-4">
             <div className="h-5 w-24 animate-pulse rounded-lg bg-white/[0.04]" />
+          </td>
+          <td className="px-4 py-4">
+            <div className="h-3 w-32 animate-pulse rounded bg-white/[0.04]" />
           </td>
           <td className="px-4 py-4">
             <div className="h-3 w-32 animate-pulse rounded bg-white/[0.04]" />
