@@ -7,6 +7,9 @@ import { BADGE, BTN_NEUTRAL, CARD, PAGER, TH } from "../_components/ui";
 /**
  * Incidentes de cambio de correo: alguien pidió un código y, dentro de los 15
  * minutos siguientes, llegó a esa cuenta el correo de "cambiamos tu correo".
+ * En Disney el asunto no dice qué cambió; el backend lo lee del cuerpo y llega
+ * en `change_detail` (correo, contraseña o ambos). Solo el cambio de correo
+ * bloquea; si el correo no dice qué cambió queda como "review" (solo aviso).
  * Es el mismo registro que se manda por Telegram (manual de procedimientos).
  */
 
@@ -15,7 +18,9 @@ type IncidentAction =
   | "deleted"
   | "notified"
   | "already_blocked"
-  | "already_deleted";
+  | "already_deleted"
+  // El correo no dice qué cambió (Disney): solo aviso, sin bloqueo.
+  | "review";
 
 type Incident = {
   id: string;
@@ -30,6 +35,8 @@ type Incident = {
   requested_at: string | null;
   code_email_received_at: string | null;
   change_email_subject: string | null;
+  /** Qué se cambió según el correo (en Disney sale del cuerpo). */
+  change_detail: string | null;
   change_email_received_at: string | null;
   action: IncidentAction;
   removed_accounts: string[];
@@ -44,6 +51,10 @@ type ListResponse = {
 const PAGE_SIZE = 25;
 
 const ACTION_LABELS: Record<IncidentAction, { label: string; styles: string }> = {
+  review: {
+    label: "Revisar (sin bloqueo)",
+    styles: "bg-amber-500/[0.08] text-amber-300/80 ring-amber-500/15",
+  },
   blocked: {
     label: "Asesor bloqueado",
     styles: "bg-red-500/[0.08] text-red-300/80 ring-red-500/15",
@@ -269,6 +280,11 @@ export default function SecurityClient() {
                         <p className="mt-1 max-w-[16rem] text-[0.75rem] text-white/30">
                           {it.change_email_subject ?? ""}
                         </p>
+                        {it.change_detail && (
+                          <p className="mt-1 max-w-[16rem] text-[0.75rem] text-white/60">
+                            Cambió: {it.change_detail}
+                          </p>
+                        )}
                       </td>
                     </tr>
                   );
